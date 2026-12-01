@@ -1,0 +1,35 @@
+# Validação da distribuição
+
+Revisão realizada em 1 de dezembro de 2026.
+
+## Conteúdo inicial
+
+A distribuição contém apenas arquivos de texto de código, testes, configuração do projeto e documentação. Não contém banco de dados, backups, `.env`, credenciais, planilhas, extratos ou screenshots de uso.
+
+Foram removidos os registros iniciais de pessoas, gastos, receitas, contas, investimentos, salários e eventos planejados, assim como rotinas específicas de importação, correções de dados e cálculos de folha pessoais. A interface não exibe nomes de pessoas nem referências a documentos privados pré-cadastrados.
+
+Na primeira inicialização, são criados apenas o esquema, categorias genéricas, configuração inicial e uma meta editável de R$ 1 milhão com contribuição e rendimento zero. As tabelas financeiras e de pessoas começam vazias. Configurações mensais criadas durante a navegação começam com zero até o usuário configurá-las.
+
+## Verificações executadas
+
+- **11 testes aprovados no macOS**, com Node **24.22.3** e **26.13.1**.
+- Banco novo vazio; salário e cartão personalizados; reembolso vinculado; pagamento parcial sem nova entrada; bloqueio de fatura; caixinha e investimento; aporte futuro; importação de compras repetidas e idempotência da mesma confirmação; backup, integridade e persistência após reabertura.
+- Inicialização a partir de outro diretório, resposta da API, criação de pessoa por HTTP, recusa de origem externa e encerramento do servidor.
+- Verificação no Chrome local: seis telas sem dados, configuração do orçamento, cartão personalizado, cadastro de pessoa e salvamento de gasto; nenhum erro JavaScript observado.
+- Sintaxe do iniciador Mac conferida. Executável da distribuição localizado sem caminho particular embutido.
+- Verificação de arquivos proibidos e padrões de segredos aprovada; revisão adicional de nomes e referências privadas não encontrou ocorrências na distribuição final.
+
+Todos os testes de gravação usaram bases fictícias temporárias fora da distribuição. O banco da instalação pessoal não foi utilizado. Os arquivos de código da instalação original foram comparados por hash e permaneceram iguais.
+
+## O que ainda não foi validado
+
+- Execução nativa no **Windows** e no **Linux**. Há iniciador Windows e rotina de GitHub Actions para esses sistemas, mas a inclusão do workflow não prova que os testes já passaram neles.
+- OCR real com Tesseract em cada sistema. A importação por texto não depende dele.
+- Instaladores desktop, assinatura de aplicativos e atualizações automáticas: não fazem parte desta versão.
+- Uso com múltiplos usuários ou exposição na internet: não suportados nesta distribuição local.
+
+## Repetir a revisão antes de publicar
+
+Em uma cópia limpa, rode `npm test` e `npm run check:public`. Se houver arquivos gerados pelo uso, não publique essa pasta inteira: prepare um checkout limpo do código, preservando os dados de uso em local privado.
+
+Revise também a lista de arquivos e o histórico Git. A checagem automática bloqueia algumas classes de arquivos e padrões, mas não substitui revisão humana de dados pessoais em textos, exemplos e alterações futuras.

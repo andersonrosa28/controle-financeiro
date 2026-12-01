@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0e10" />
+    <meta name="description" content="Controle financeiro pessoal local" />
+    <title>Meu Caixa</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navegação principal">
+        <a class="brand" href="#dashboard" aria-label="Meu Caixa — início">
+          <span class="brand-mark">M</span>
+          <span><strong>Meu Caixa</strong><small>controle local</small></span>
+        </a>
+        <nav class="main-nav">
+          <a href="#dashboard" data-view="dashboard"><span>01</span>Visão do mês</a>
+          <a href="#movements" data-view="movements"><span>02</span>Lançamentos</a>
+          <a href="#people" data-view="people"><span>03</span>Pessoas</a>
+          <a href="#savings" data-view="savings"><span>04</span>Investimentos</a>
+          <a href="#goal" data-view="goal"><span>05</span>Meta R$ 1 mi</a>
+          <a href="#settings" data-view="settings"><span>06</span>Configurações</a>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="local-dot" aria-hidden="true"></span>
+          <div><strong>Dados locais</strong><small>salvos neste computador</small></div>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div class="topbar-title">
+            <span class="eyebrow">Planejamento financeiro</span>
+            <strong id="page-title">Visão do mês</strong>
+          </div>
+          <div class="topbar-actions">
+            <div class="month-navigator" aria-label="Navegação entre meses">
+              <button class="month-step" data-action="previous-month" type="button" aria-label="Mês anterior" title="Mês anterior">‹</button>
+              <label class="month-control">
+                <span>Mês</span>
+                <input id="month-picker" type="month" aria-label="Selecionar mês" />
+              </label>
+              <button class="month-step" data-action="next-month" type="button" aria-label="Próximo mês" title="Próximo mês">›</button>
+              <button class="current-month-button" data-action="current-month" type="button">Mês atual</button>
+            </div>
+            <button class="privacy-toggle" data-action="toggle-values" data-state="visible" type="button" aria-label="Ocultar valores" title="Ocultar valores">
+              <svg class="privacy-icon eye-open" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
+                <circle cx="12" cy="12" r="2.75"></circle>
+              </svg>
+              <svg class="privacy-icon eye-closed" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m3 3 18 18"></path>
+                <path d="M10.6 6.15A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a16.2 16.2 0 0 1-3.1 3.7M6.15 6.15C3.75 7.8 2.5 12 2.5 12s3.5 6 9.5 6c1.1 0 2.1-.2 3-.55M9.9 9.9a3 3 0 0 0 4.2 4.2"></path>
+              </svg>
+            </button>
+            <button class="primary-button" data-action="open-add-menu"><span>+</span>Novo lançamento</button>
+          </div>
+        </header>
+        <main id="app" tabindex="-1">
+          <div class="loading-state"><span></span>Organizando seus números…</div>
+        </main>
+      </section>
+    </div>
+
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <aside id="drawer" class="drawer" aria-hidden="true" aria-labelledby="drawer-title">
+      <div class="drawer-head">
+        <div><span class="eyebrow">Lançamento</span><h2 id="drawer-title">Adicionar gasto</h2></div>
+        <button class="icon-button" data-action="close-drawer" aria-label="Fechar">×</button>
+      </div>
+      <div id="drawer-content" class="drawer-content"></div>
+    </aside>
+
+    <dialog id="dashboard-help-dialog" class="dashboard-help-dialog" aria-labelledby="dashboard-help-title"></dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

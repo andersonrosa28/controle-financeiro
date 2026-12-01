@@ -1,0 +1,16 @@
+{
+  "name": "meu-caixa-local",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Controle financeiro pessoal local com SQLite",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "check:public": "node scripts/check-public.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
