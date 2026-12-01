@@ -86,7 +86,7 @@ Registre o mesmo dinheiro uma única vez: se uma caixinha já representa um inve
 
 ## 8. Meta e projeção
 
-Em **Meta R$ 1 mi → Ajustar projeção**, altere nome, alvo, aporte mensal e rendimento mensal estimado. A taxa começa em zero; informe sua própria premissa. Caixinhas e investimentos formam o saldo inicial do mês de referência.
+Em **Meta → Ajustar projeção**, altere nome, alvo, aporte mensal e rendimento mensal estimado. O menu, o título e o indicador da home acompanham o valor alvo salvo (por exemplo, Meta R$ 150 mil). A taxa começa em zero; informe sua própria premissa. Caixinhas e investimentos formam o saldo inicial do mês de referência.
 
 O gráfico mostra a evolução e permite consultar mês/valor. **Mês a mês** abre a tabela analítica. A consulta de um mês futuro não muda o mês de referência do aplicativo.
 

@@ -191,7 +191,7 @@ function seed() {
     const insert = db.prepare('INSERT OR IGNORE INTO categories (name, color) VALUES (?, ?)');
     for (const [name, color] of categories) insert.run(name, color);
     db.prepare(`INSERT INTO financial_goals (name, target_amount, monthly_contribution, monthly_rate)
-      VALUES ('Minha meta financeira', 1000000, 0, 0)`).run();
+      VALUES ('Minha meta financeira', 10000, 0, 0)`).run();
     db.prepare("INSERT INTO app_settings (key, value) VALUES ('seed_version', 'public-1')").run();
     db.prepare("INSERT INTO app_settings (key, value) VALUES ('default_payment_method', 'Conta')").run();
     db.exec('COMMIT');

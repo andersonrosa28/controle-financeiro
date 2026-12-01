@@ -1,3 +1,4 @@
+import { goalLabel, editableGoalName } from './goal-label.js';
 import { openStatementImport } from './statement-import.js';
 import { projectionRows, filterGoalHistory, goalChartLayout } from './goal-model.js';
 import { emptyMovementFilters, normalizeMovementFilters, matchesMovement, installmentProgress } from './movement-filters.js';
@@ -43,7 +44,7 @@ const viewTitles = {
   movements: "Lançamentos",
   people: "Pessoas",
   savings: "Investimentos",
-  goal: "Meta R$ 1 mi",
+  goal: "Meta financeira",
   settings: "Configurações",
 };
 
@@ -196,10 +197,10 @@ function closeDashboardHelp() {
 }
 
 function openDashboardHelp(key) {
-  const help = dashboardHelp(key, state.data.dashboard, {
+  const help = dashboardHelp(key, key === "goal" ? { ...state.data.dashboard, goal: state.data.goal } : state.data.dashboard, {
     card: app.querySelector('[data-dashboard-card]')?.value || '',
     people: state.data.people,
-    closed: state.data.monthLifecycle.status === 'closed',
+    closed: key !== 'goal' && state.data.monthLifecycle.status === 'closed',
   });
   if (!help) return;
   dashboardHelpDialog.innerHTML = `
@@ -259,7 +260,8 @@ function pageHeading(eyebrow, title, description, actions = "") {
 function renderDashboard() {
   const { dashboard } = state.data;
   const lifecycle = state.data.monthLifecycle;
-  const { budget, savings, receivables, goal } = dashboard;
+  const { budget, savings, receivables } = dashboard;
+  const { goal } = state.data;
   const pendingReimbursements = Number(budget.pendingReimbursements || 0);
   const hasPendingReimbursements = pendingReimbursements > 0;
   const gap = Math.max(0, budget.targetGap);
@@ -353,7 +355,7 @@ function renderDashboard() {
         ${metric("Economia planejada", money(budget.savingsTarget), savingsPlanDetail, savingsTone, "", "savings")}
         ${metric("Total investido", money(savings.total), `${savings.accounts.length} caixinhas · ${(savings.investments || []).length} ativos`, "tone-positive", "", "invested")}
         ${metric("A receber no mês", money(receivables.dueThisMonth), `${money(receivables.outstanding)} no total`, receivables.dueThisMonth ? "tone-warning" : "", "", "receivables")}
-        ${metric("R$ 1 milhão", goalDate, durationLabel(goal.projection.months), "", "", "goal")}
+        ${metric(goalLabel(goal.target_amount, state.valuesHidden), goalDate, durationLabel(goal.projection.months), "", "", "goal")}
       </div>
 
       <div class="dashboard-grid">
@@ -977,7 +979,9 @@ function render() {
   if (!state.data) return;
   if (state.view === "recurring") state.view = "movements";
   if (!viewTitles[state.view]) state.view = "dashboard";
-  pageTitle.textContent = viewTitles[state.view];
+  const currentGoalLabel = goalLabel(state.data.goal.target_amount, state.valuesHidden);
+  document.querySelector("[data-goal-menu-label]").textContent = currentGoalLabel;
+  pageTitle.textContent = state.view === "goal" ? currentGoalLabel : viewTitles[state.view];
   const addButton = document.querySelector('.topbar [data-action="open-add-menu"]');
   const currentMonthButton = document.querySelector('.topbar [data-action="current-month"]');
   const closed = state.data.monthLifecycle.status === "closed";
@@ -1234,7 +1238,7 @@ function openDrawer(type, context = {}) {
       <div class="form-field"><label>Valor</label><input name="amount" type="number" min="0.01" step="0.01" value="${context.amount ? Number(context.amount).toFixed(2) : ""}" required /></div>
       <div class="form-field full"><label>Data</label><input name="date" type="date" value="${date}" required /></div>
       <div class="form-field full"><label>Descrição</label><input name="description" value="${escapeHtml(context.description || "")}" required placeholder="Por que o dinheiro entrou ou saiu?" /></div>
-      <div class="form-note full">${context.fromGoal ? "Este aporte aumenta o saldo da caixinha escolhida e, por consequência, o valor já acumulado na meta de R$ 1 milhão." : "O valor será somado ou retirado da caixinha e ficará registrado no histórico. Use Corrigir saldo apenas quando o saldo exibido estiver diferente do banco."}</div>
+      <div class="form-note full">${context.fromGoal ? `Este aporte aumenta o saldo da caixinha escolhida e o valor acumulado para sua meta de ${money(state.data.goal.target_amount)}.` : "O valor será somado ou retirado da caixinha e ficará registrado no histórico. Use Corrigir saldo apenas quando o saldo exibido estiver diferente do banco."}</div>
       ${formActions(context.fromGoal ? "Confirmar aporte" : "Salvar na caixinha")}
     </form>`;
   } else if (type === "adjust") {
@@ -1331,7 +1335,7 @@ function openDrawer(type, context = {}) {
     const goal = state.data.goal;
     title = "Ajustar projeção";
     content = `<form class="form-grid" data-form="goal-settings">
-      <div class="form-field full"><label>Nome da meta</label><input name="name" value="${escapeHtml(goal.name)}" required /></div>
+      <div class="form-field full"><label>Nome da meta</label><input name="name" value="${escapeHtml(editableGoalName(goal.name))}" required /></div>
       <div class="form-field full"><label>Valor alvo</label><input name="targetAmount" type="number" min="1" step="0.01" value="${goal.target_amount}" required /></div>
       <div class="form-field"><label>Aporte mensal</label><input name="monthlyContribution" type="number" min="0" step="0.01" value="${goal.monthly_contribution}" required /></div>
       <div class="form-field"><label>Rendimento ao mês (%)</label><input name="monthlyRatePercent" type="number" min="0" step="0.001" value="${goal.monthly_rate * 100}" required /></div>

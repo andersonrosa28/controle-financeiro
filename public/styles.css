@@ -728,3 +728,5 @@ select:not([multiple]):not([size]) {
   .goal-history-controls label { min-width: 0; flex: 1 1 130px; }
 }
 @media (prefers-reduced-motion: reduce) { .goal-projection-body, .goal-history-dialog[open] { animation: none; } }
+
+.main-nav [data-goal-menu-label] { font: inherit; }

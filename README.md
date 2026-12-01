@@ -2,7 +2,7 @@
 
 Controle financeiro pessoal que roda no seu computador, no navegador. Organize gastos, entradas, cartões, valores a receber, investimentos e metas sem conectar sua conta bancária.
 
-**Cada pessoa tem sua própria instalação e seu próprio banco.** Esta distribuição começa zerada: não inclui pessoas, salários, compras, saldos ou documentos do autor. Apenas categorias genéricas e uma meta editável de R$ 1 milhão, com aporte e rendimento inicialmente zerados.
+**Cada pessoa tem sua própria instalação e seu próprio banco.** Esta distribuição começa zerada: não inclui pessoas, salários, compras, saldos ou documentos do autor. Apenas categorias genéricas e uma meta editável de R$ 10 mil, com aporte e rendimento inicialmente zerados.
 
 ## Começar
 
@@ -33,7 +33,7 @@ Ou use `npm start`. No Windows, se o PowerShell bloquear `npm.ps1`, use `npm.cmd
 2. Em **Configurações**, informe salário bruto, salário líquido e meta de economia do mês. O líquido é usado no orçamento; não cadastre novamente o mesmo salário como entrada.
 3. Escolha ou digite a forma de pagamento padrão. Em um gasto, você também pode digitar o nome do seu cartão. Use sempre a mesma grafia para agrupar a mesma fatura.
 4. Em **Novo lançamento**, registre os gastos e entradas. Em **Pessoas**, cadastre quem deve devolver valores.
-5. Em **Investimentos**, cadastre suas caixinhas e posições; em **Meta R$ 1 mi → Ajustar projeção**, defina seu próprio alvo, aporte e taxa estimada.
+5. Em **Investimentos**, cadastre suas caixinhas e posições; em **Meta → Ajustar projeção**, defina seu próprio alvo, aporte e taxa estimada.
 
 Não existe login nesta versão. Quem tiver acesso à aplicação aberta ou ao arquivo do banco pode consultar os dados. O botão de ocultar valores apenas esconde números na tela.
 

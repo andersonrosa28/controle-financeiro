@@ -8,7 +8,7 @@ A distribuição contém apenas arquivos de texto de código, testes, configura�
 
 Foram removidos os registros iniciais de pessoas, gastos, receitas, contas, investimentos, salários e eventos planejados, assim como rotinas específicas de importação, correções de dados e cálculos de folha pessoais. A interface não exibe nomes de pessoas nem referências a documentos privados pré-cadastrados.
 
-Na primeira inicialização, são criados apenas o esquema, categorias genéricas, configuração inicial e uma meta editável de R$ 1 milhão com contribuição e rendimento zero. As tabelas financeiras e de pessoas começam vazias. Configurações mensais criadas durante a navegação começam com zero até o usuário configurá-las.
+Na primeira inicialização, são criados apenas o esquema, categorias genéricas, configuração inicial e uma meta editável de R$ 10 mil com contribuição e rendimento zero. As tabelas financeiras e de pessoas começam vazias. Configurações mensais criadas durante a navegação começam com zero até o usuário configurá-las.
 
 ## Verificações executadas
 

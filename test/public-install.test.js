@@ -20,6 +20,7 @@ test('instalação pública e fluxos com dados inteiramente fictícios', async t
         if (['categories', 'app_settings', 'financial_goals'].includes(name)) continue;
         assert.equal(db.prepare(`SELECT count(*) AS count FROM ${name}`).get().count, 0, name);
       }
+      assert.equal(r.getGoal(month).target_amount, 10000);
       assert.equal(r.getGoal(month).monthly_contribution, 0);
       assert.equal(r.getGoal(month).monthly_rate, 0);
       assert.equal(r.getGoal(month).events.length, 0);
@@ -86,9 +87,10 @@ test('instalação pública e fluxos com dados inteiramente fictícios', async t
       const backup = r.createDatabaseBackup();
       assert.ok(backup.filename.endsWith('.db'));
       const before = db.prepare('SELECT count(*) AS count FROM expenses').get().count;
-      const probe = spawnSync(process.execPath, ['--input-type=module', '-e', "const {db}=await import('./src/database.js'); console.log(JSON.stringify(db.prepare('SELECT count(*) AS count FROM expenses').get())); db.close();"], { cwd: new URL('..', import.meta.url), env: process.env, encoding: 'utf8' });
+      const probe = spawnSync(process.execPath, ['--input-type=module', '-e', "const {db}=await import('./src/database.js'); console.log(JSON.stringify({ ...db.prepare('SELECT count(*) AS count FROM expenses').get(), ...db.prepare('SELECT target_amount FROM financial_goals WHERE active=1').get() })); db.close();"], { cwd: new URL('..', import.meta.url), env: process.env, encoding: 'utf8' });
       assert.equal(probe.status, 0, probe.stderr);
       assert.equal(JSON.parse(probe.stdout).count, before);
+      assert.equal(JSON.parse(probe.stdout).target_amount, 1000);
       assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
     });
   } finally { db.close(); fs.rmSync(temp, { recursive: true, force: true }); }
