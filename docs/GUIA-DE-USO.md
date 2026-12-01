@@ -90,7 +90,7 @@ Em **Meta → Ajustar projeção**, altere nome, alvo, aporte mensal e rendiment
 
 O gráfico mostra a evolução e permite consultar mês/valor. **Mês a mês** abre a tabela analítica. A consulta de um mês futuro não muda o mês de referência do aplicativo.
 
-Em **Aportes futuros → Planejar aporte**, registre valores extras. Exemplo: aporte mensal de R$ 500 e bônus extra de R$ 1.000 resultam em R$ 1.500 de aportes naquele mês. O evento planejado não adiciona saldo real. Quando o dinheiro chegar, registre o movimento efetivo na caixinha. Eventos no mês de referência não são somados de novo ao saldo inicial; planeje os eventos futuros a partir do mês seguinte.
+Em **Aportes futuros → Planejar aporte**, registre valores extras. Exemplo: aporte mensal de R$ 500 e bônus extra de R$ 1.000 resultam em R$ 1.500 de aportes naquele mês. O evento planejado não adiciona saldo real. Quando o dinheiro chegar, registre o movimento efetivo na caixinha. Aportes ainda planejados para o mês de referência são somados ao saldo registrado e aparecem no gráfico e na primeira linha da tabela. Nesse mês não se estima rendimento nem um segundo aporte mensal automático. Quando houver um total planejado do mês, ele já inclui a parte mensal; extras separados são somados à parte. Valores já realizados devem sair do planejamento pendente para não serem contados novamente.
 
 **Histórico das caixinhas** permite consultar entradas e saídas. A projeção é uma simulação; não calcula automaticamente salário, férias, PLR ou impostos.
 

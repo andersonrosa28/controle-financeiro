@@ -21,6 +21,10 @@ Na primeira inicialização, são criados apenas o esquema, categorias genérica
 
 Todos os testes de gravação usaram bases fictícias temporárias fora da distribuição. O banco da instalação pessoal não foi utilizado. Os arquivos de código da instalação original foram comparados por hash e permaneceram iguais.
 
+## Correção da projeção no mês de referência
+
+Em 1 de dezembro de 2026, os 15 testes da distribuição passaram com Node 26.13.1, incluindo quatro casos novos para aportes no mês de referência. A validação no Chrome conferiu gráfico e tabela com uma base fictícia, incluindo a meta alcançada já no primeiro mês. A instalação pessoal também foi conferida por leitura, sem alterar seus registros financeiros.
+
 ## O que ainda não foi validado
 
 - Execução nativa no **Windows** e no **Linux**. Há iniciador Windows e rotina de GitHub Actions para esses sistemas, mas a inclusão do workflow não prova que os testes já passaram neles.

@@ -105,6 +105,7 @@ export function projectGoal({
   const totalsByMonth = new Map();
 
   for (const event of events) {
+    if (event.status === 'received' || event.month < startMonth) continue;
     if (event.planned_total != null) {
       totalsByMonth.set(event.month, Number(event.planned_total));
     } else {
@@ -112,7 +113,15 @@ export function projectGoal({
     }
   }
 
-  const series = [{ month: startMonth, balance, contribution: 0, extra: 0 }];
+  // The reference balance is already recorded. Add only explicit pending plans
+  // for this month; do not assume another regular deposit or a full month of yield.
+  const opening = balance;
+  const referenceTotal = totalsByMonth.get(startMonth);
+  const referenceContribution = referenceTotal === undefined ? 0 : Math.min(contribution, referenceTotal);
+  const referenceExtra = (eventsByMonth.get(startMonth) || 0)
+    + (referenceTotal === undefined ? 0 : Math.max(0, referenceTotal - referenceContribution));
+  balance += referenceContribution + referenceExtra;
+  const series = [{ month: startMonth, opening, balance, contribution: referenceContribution, extra: referenceExtra }];
   if (balance >= target) {
     return { months: 0, projectedMonth: startMonth, balance, series };
   }

@@ -123,14 +123,14 @@ export function dashboardHelp(key, dashboard, { card = '', people = [], closed =
           text('Previsão de chegada', goal.projection.projectedMonth ? monthName(goal.projection.projectedMonth) : 'Sem previsão no horizonte simulado'),
         ])],
         notes: [
-          'O mês de referência é apenas o saldo inicial. Novos aportes e rendimentos começam no mês seguinte; o aporte do mês não rende dentro do próprio mês nesta fórmula.',
+          'No mês de referência, o saldo registrado recebe os aportes explicitamente planejados para esse mês, sem rendimento estimado. Um total planejado já inclui sua parcela mensal. Sem esse total, o aporte mensal automático começa no mês seguinte.',
           'Só os eventos com status planejado entram como aportes extras. Esta projeção não faz depósitos nem altera seus saldos reais.',
           'É uma simulação com a taxa configurada, não uma garantia de rendimento. O aporte desta meta é independente da meta de economia mensal.',
         ],
       };
       if (first) help.sections.push(section(`Exemplo: ${monthName(first.month)}`, [
-        amount('Saldo inicial', goal.currentBalance),
-        amount('+ Rendimento estimado', Number(goal.currentBalance) * Number(goal.monthly_rate)),
+        amount('Saldo inicial', goal.projection.series[0].balance),
+        amount('+ Rendimento estimado', Number(goal.projection.series[0].balance) * Number(goal.monthly_rate)),
         amount('+ Aporte mensal', first.contribution),
         amount('+ Aportes extras', first.extra),
         amount('= Saldo projetado', first.balance, true),

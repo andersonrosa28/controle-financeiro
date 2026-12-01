@@ -17,9 +17,9 @@ export function goalChartLayout(series, target) {
 
 export function projectionRows(series) {
   return series.map((point, index) => {
-    const opening = index ? Number(series[index - 1].balance) : Number(point.balance);
-    const contribution = index ? Number(point.contribution || 0) : 0;
-    const extra = index ? Number(point.extra || 0) : 0;
+    const opening = index ? Number(series[index - 1].balance) : Number(point.opening ?? point.balance);
+    const contribution = Number(point.contribution || 0);
+    const extra = Number(point.extra || 0);
     return { month: point.month, opening, contribution, extra,
       interest: index ? Number(point.balance) - opening - contribution - extra : 0,
       closing: Number(point.balance), initial: index === 0 };
