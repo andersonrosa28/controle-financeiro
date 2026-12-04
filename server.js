@@ -1,3 +1,4 @@
+import { saveYieldConfig, saveYieldRule } from './src/yields.js';
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -114,6 +115,8 @@ async function handleApi(request, response, url) {
   }
   if (method === 'POST' && pathname === '/api/statement/commit') return json(response, 201, commitStatementImport(body));
 
+  if (method === 'PUT' && pathname === '/api/yield-config') return json(response, 200, saveYieldConfig(body));
+  if (method === 'PUT' && pathname === '/api/yield-rule') return json(response, 200, saveYieldRule(body));
   if (method === "GET" && pathname === "/api/health") return json(response, 200, { ok: true });
   if (method === 'PUT' && pathname === '/api/payment-ledger') return json(response, 200, setLedgerPayment(body));
   if (method === 'PUT' && pathname === '/api/invoice-closure') return json(response, 200, setInvoiceClosure(body));

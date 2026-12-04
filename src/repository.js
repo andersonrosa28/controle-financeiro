@@ -1,3 +1,5 @@
+import { yieldOverview } from './yields.js';
+import { portfolioInterest } from './yield-model.js';
 import fs from "node:fs";
 import path from "node:path";
 import { db, databasePath } from "./database.js";
@@ -1269,16 +1271,23 @@ export function getGoal(startMonth) {
   const accounts = listSavingsAccounts(startMonth);
   const currentBalance = accounts.reduce((sum, account) => sum + Number(account.balance), 0)
     + listInvestments(startMonth).reduce((sum, item) => sum + item.value, 0);
+  const yields = yieldOverview(accounts, listInvestments(startMonth), startMonth);
+  const automatic = goal.rate_mode === 'portfolio' && yields.config.annual_rate != null;
   const projection = projectGoal({
     startingBalance: currentBalance,
     targetAmount: goal.target_amount,
     monthlyContribution: goal.monthly_contribution,
     monthlyRate: goal.monthly_rate,
+    interestForMonth: automatic ? portfolioInterest(yields.rows, yields.config) : null,
     startMonth,
     events: events.filter((event) => event.status === "planned"),
   });
   return {
     ...goal,
+    manual_monthly_rate: goal.monthly_rate,
+    monthly_rate: automatic ? yields.monthlyRate : goal.monthly_rate,
+    effective_rate_mode: automatic ? 'portfolio' : 'manual',
+    yields,
     currentBalance,
     progress: currentBalance / Number(goal.target_amount),
     events,
@@ -1287,16 +1296,19 @@ export function getGoal(startMonth) {
 }
 
 export function updateGoal(input, startMonth) {
+  if (input.rateMode !== undefined && !['manual', 'portfolio'].includes(input.rateMode)) throw new Error('Modo de rendimento inválido.');
+  if (input.rateMode === 'portfolio' && yieldOverview([], [], startMonth).config.annual_rate == null) throw new Error('Informe o CDI de referência em Investimentos antes de usar a carteira.');
   const goal = db.prepare("SELECT * FROM financial_goals WHERE active = 1 LIMIT 1").get();
   db.prepare(`
     UPDATE financial_goals
-    SET name = ?, target_amount = ?, monthly_contribution = ?, monthly_rate = ?
+    SET name = ?, target_amount = ?, monthly_contribution = ?, monthly_rate = ?, rate_mode = ?
     WHERE id = ?
   `).run(
     input.name === undefined ? goal.name : required(input.name, "Nome"),
     input.targetAmount === undefined ? goal.target_amount : number(input.targetAmount, "Meta patrimonial", { min: 1 }),
     input.monthlyContribution === undefined ? goal.monthly_contribution : number(input.monthlyContribution, "Aporte mensal"),
     input.monthlyRate === undefined ? goal.monthly_rate : number(input.monthlyRate, "Taxa mensal"),
+    input.rateMode ?? goal.rate_mode,
     goal.id,
   );
   return getGoal(startMonth);

@@ -96,6 +96,7 @@ export function projectGoal({
   startMonth,
   events = [],
   maxMonths = 1200,
+  interestForMonth = null,
 }) {
   let balance = Number(startingBalance);
   const target = Number(targetAmount);
@@ -135,7 +136,8 @@ export function projectGoal({
     const plannedTotal = totalsByMonth.get(month);
     const regular = plannedTotal === undefined ? contribution : Math.min(contribution, plannedTotal);
     const extra = (eventsByMonth.get(month) || 0) + (plannedTotal === undefined ? 0 : Math.max(0, plannedTotal - regular));
-    balance = balance * (1 + rate) + regular + extra;
+    const interest = interestForMonth ? interestForMonth(month, balance) : balance * rate;
+    balance = balance + interest + regular + extra;
     series.push({ month, balance, contribution: regular, extra });
     if (balance >= target) {
       return { months: step, projectedMonth: month, balance, series };

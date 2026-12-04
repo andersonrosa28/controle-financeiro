@@ -86,6 +86,14 @@ Registre o mesmo dinheiro uma única vez: se uma caixinha já representa um inve
 
 ## 8. Meta e projeção
 
+Em **Investimentos**, cada caixinha e ativo de renda fixa tem o botão **Rendimento**. Informe o percentual do CDI, o limite da taxa promocional (vazio significa sem limite), a taxa sobre o excedente e, quando houver, mês de vencimento e premissa de reinvestimento. As regras valem a partir do mês informado, preservando as anteriores.
+
+Em **CDI e premissas**, informe o CDI anual de referência, a data dessa taxa e o percentual para novos aportes simulados. O painel soma a estimativa de todos os ativos configurados e mostra o valor bruto mensal. O CDI é informado manualmente; a aplicação não busca cotações nem credenciais bancárias. Use uma referência atual, como o indicador DI-B3 da ANBIMA.
+
+O cálculo converte o CDI anual em taxa diária em base de 252 dias úteis e estima um mês de 21 dias úteis. A taxa promocional é aplicada apenas ao saldo dentro do limite; o excedente usa a própria taxa. Não desconta impostos ou tarifas e não cria movimentos nas caixinhas. Ativos sem regra, incluindo ações e FIIs, compõem o patrimônio mas têm rendimento zero nesta simulação.
+
+Em **Meta → Ajustar projeção → Usar carteira**, a projeção calcula cada posição separadamente, respeita os limites conforme os saldos crescem e usa a premissa de novos aportes sem ampliar os limites promocionais. A taxa exibida é a taxa mensal equivalente da carteira atual; ela pode mudar ao longo da simulação. O mês de vencimento inteiro usa a taxa contratada; a taxa de reinvestimento passa a valer no mês seguinte, pois não há dia de vencimento cadastrado. Para outra hipótese, selecione **Definir taxa manual**. Sua última taxa manual fica preservada.
+
 Em **Meta → Ajustar projeção**, altere nome, alvo, aporte mensal e rendimento mensal estimado. O menu, o título e o indicador da home acompanham o valor alvo salvo (por exemplo, Meta R$ 150 mil). A taxa começa em zero; informe sua própria premissa. Caixinhas e investimentos formam o saldo inicial do mês de referência.
 
 O gráfico mostra a evolução e permite consultar mês/valor. **Mês a mês** abre a tabela analítica. A consulta de um mês futuro não muda o mês de referência do aplicativo.

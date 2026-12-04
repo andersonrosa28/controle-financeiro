@@ -730,3 +730,15 @@ select:not([multiple]):not([size]) {
 @media (prefers-reduced-motion: reduce) { .goal-projection-body, .goal-history-dialog[open] { animation: none; } }
 
 .main-nav [data-goal-menu-label] { font: inherit; }
+
+
+.yield-summary { border: 1px solid var(--border, #29343b); background: var(--panel, #11191d); border-radius: 14px; padding: 20px 24px; margin: 18px 0 26px; }
+.yield-summary-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.yield-summary h2 { font-size:24px; margin:6px 0; }
+.yield-summary p, .yield-rule { font-size:13px; line-height:1.6; color:var(--muted, #98a7af); }
+.yield-summary details { font-size:13px; margin-top:12px; }
+.yield-summary summary { cursor:pointer; color:var(--accent, #c6ee67); }
+.yield-summary a { color:inherit; text-decoration:underline; }
+.yield-income { font-size:13px; color:var(--accent, #c6ee67); margin:6px 0 12px; }
+.yield-rule { margin:10px 0 0; }
+.yield-warning { border-top:1px solid var(--border, #29343b); padding-top:10px; }

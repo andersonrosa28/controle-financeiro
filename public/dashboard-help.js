@@ -114,7 +114,7 @@ export function dashboardHelp(key, dashboard, { card = '', people = [], closed =
       help = {
         title: 'Meta de patrimônio',
         rule: 'A data do bloco é o primeiro mês em que a simulação alcança o valor da meta, partindo do patrimônio do mês selecionado.',
-        formula: 'Saldo do próximo mês = saldo anterior × (1 + taxa mensal) + aporte mensal + aportes extras planejados para aquele mês.',
+        formula: goal.effective_rate_mode === 'portfolio' ? 'Saldo do próximo mês = saldo anterior + rendimento por posição e faixa + aportes planejados. Limites e vencimentos são recalculados a cada mês.' : 'Saldo do próximo mês = saldo anterior × (1 + taxa mensal) + aporte mensal + aportes extras planejados para aquele mês.',
         sections: [section('Premissas da simulação', [
           amount('Patrimônio inicial', goal.currentBalance),
           amount('Meta de patrimônio', goal.target_amount),
@@ -125,12 +125,12 @@ export function dashboardHelp(key, dashboard, { card = '', people = [], closed =
         notes: [
           'No mês de referência, o saldo registrado recebe os aportes explicitamente planejados para esse mês, sem rendimento estimado. Um total planejado já inclui sua parcela mensal. Sem esse total, o aporte mensal automático começa no mês seguinte.',
           'Só os eventos com status planejado entram como aportes extras. Esta projeção não faz depósitos nem altera seus saldos reais.',
-          'É uma simulação com a taxa configurada, não uma garantia de rendimento. O aporte desta meta é independente da meta de economia mensal.',
+          goal.effective_rate_mode === 'portfolio' ? 'Carteira automática: estimativa bruta, sem impostos e taxas, com CDI constante. Ativos sem regra rendem zero. Novos aportes seguem a premissa configurada em Investimentos.' : 'É uma simulação com a taxa configurada, não uma garantia de rendimento. O aporte desta meta é independente da meta de economia mensal.',
         ],
       };
       if (first) help.sections.push(section(`Exemplo: ${monthName(first.month)}`, [
         amount('Saldo inicial', goal.projection.series[0].balance),
-        amount('+ Rendimento estimado', Number(goal.projection.series[0].balance) * Number(goal.monthly_rate)),
+        amount('+ Rendimento estimado', Number(first.balance) - Number(goal.projection.series[0].balance) - Number(first.contribution) - Number(first.extra)),
         amount('+ Aporte mensal', first.contribution),
         amount('+ Aportes extras', first.extra),
         amount('= Saldo projetado', first.balance, true),

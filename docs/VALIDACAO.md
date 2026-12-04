@@ -25,6 +25,10 @@ Todos os testes de gravação usaram bases fictícias temporárias fora da distr
 
 Em 1 de dezembro de 2026, os 15 testes da distribuição passaram com Node 26.13.1, incluindo quatro casos novos para aportes no mês de referência. A validação no Chrome conferiu gráfico e tabela com uma base fictícia, incluindo a meta alcançada já no primeiro mês. A instalação pessoal também foi conferida por leitura, sem alterar seus registros financeiros.
 
+## Rendimentos por faixa e projeção da carteira
+
+Em 4 de dezembro de 2026, os 20 testes da distribuição passaram no macOS com Node 26.13.1. Casos novos verificam limites, excedentes, CDB sem limite, vencimento e reinvestimento, taxa equivalente ponderada, patrimônio sem regra, novos aportes, preservação de saldos reais e de regras históricas, validação de entradas e alternância manual/automática. No Chrome, foram exercitados os formulários de CDI, caixinha e CDB, a projeção analítica e a edição manual, usando carteira fictícia.
+
 ## O que ainda não foi validado
 
 - Execução nativa no **Windows** e no **Linux**. Há iniciador Windows e rotina de GitHub Actions para esses sistemas, mas a inclusão do workflow não prova que os testes já passaram neles.

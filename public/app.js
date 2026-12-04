@@ -1,3 +1,4 @@
+import { yieldRuleText, yieldSummary, yieldRuleForm } from './yield-view.js';
 import { goalLabel, editableGoalName } from './goal-label.js';
 import { openStatementImport } from './statement-import.js';
 import { projectionRows, filterGoalHistory, goalChartLayout } from './goal-model.js';
@@ -670,11 +671,16 @@ function renderSavings() {
   const total = accountTotal + investmentTotal;
   const investmentTypes = { fixed: 'Renda fixa', stock: 'Ação', fii: 'FII' };
   const movements = state.data.savingsMovements;
+  const report = state.data.goal.yields;
+  const yieldRow = (kind, id) => report.rows.find(row => row.kind === kind && row.id === id);
   const cards = accounts.map((account) => `
     <article class="account-card">
       <div class="account-card-head"><div><h3>${escapeHtml(account.name)}</h3><p>${escapeHtml(account.institution || "Reserva")}</p></div><span class="account-dot" style="--account-color:${escapeHtml(account.color)}"></span></div>
       <strong class="account-balance">${money(account.balance)}</strong>
+      <p class="yield-rule">${escapeHtml(yieldRuleText(yieldRow('account', account.id), money))}</p>
+      <p class="yield-income">${yieldRow('account', account.id)?.rule && report.config.annual_rate != null ? `≈ ${money(yieldRow('account', account.id).income)} / mês bruto` : 'Configure a taxa para estimar o rendimento'}</p>
       <div class="account-actions">
+        <button class="ghost-button compact-button" data-action="open-yield-rule" data-kind="account" data-id="${account.id}">Rendimento</button>
         <button class="secondary-button compact-button" data-action="open-movement" data-account-id="${account.id}">Registrar entrada ou saída</button>
         <button class="ghost-button compact-button" data-action="open-adjust" data-account-id="${account.id}">Corrigir saldo</button>
       </div>
@@ -685,12 +691,13 @@ function renderSavings() {
         <div><span class="eyebrow">Patrimônio até ${escapeHtml(monthLabel(state.month, "short"))}</span><strong>${money(total)}</strong><small>Caixinhas: ${money(accountTotal)} · Renda fixa, ações e FIIs: ${money(investmentTotal)}</small></div>
         <div class="heading-actions"><button class="secondary-button" data-action="open-account">+ Caixinha</button><button class="primary-button" data-action="open-investment">+ Investimento</button></div>
       </div>
+      ${yieldSummary(report, money, escapeHtml)}
       <h2 class="portfolio-section-title">Caixinhas</h2>
       <div class="account-grid">${cards}</div>
       <div class="panel portfolio-panel">
         <div class="panel-header"><div><span class="eyebrow">Carteira</span><h2>Renda fixa, ações e FIIs</h2><p>Última posição informada até o mês selecionado. Atualização manual, sem cotações automáticas. Estes saldos não entram no “Pode gastar”.</p></div><div class="panel-value"><strong>${money(investmentTotal)}</strong></div></div>
         <div class="table-wrap"><table class="data-table"><thead><tr><th>Ativo</th><th>Tipo</th><th>Quantidade</th><th>Posição</th><th>Valor</th><th>Ações</th></tr></thead><tbody>
-        ${investments.map(item => `<tr><td class="table-primary"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.institution)}</small></td><td>${investmentTypes[item.type]}</td><td>${state.valuesHidden ? '••••' : item.quantity ?? '—'}</td><td>${escapeHtml(monthLabel(item.position_month, 'short'))}${item.position_month !== state.month ? '<small class="position-carried">última informada</small>' : ''}</td><td class="amount">${money(item.value)}</td><td><button class="ghost-button compact-button" data-action="open-investment" data-id="${item.id}">Atualizar posição</button></td></tr>`).join('') || '<tr><td colspan="6"><div class="empty-state">Nenhum investimento cadastrado até este mês.</div></td></tr>'}
+        ${investments.map(item => `<tr><td class="table-primary"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.institution)}</small>${item.type === 'fixed' ? `<small>${escapeHtml(yieldRuleText(yieldRow('investment', item.id), money))}</small>${yieldRow('investment', item.id)?.rule && report.config.annual_rate != null ? `<small class="yield-income">≈ ${money(yieldRow('investment', item.id).income)} / mês bruto</small>` : ''}` : ''}</td><td>${investmentTypes[item.type]}</td><td>${state.valuesHidden ? '••••' : item.quantity ?? '—'}</td><td>${escapeHtml(monthLabel(item.position_month, 'short'))}${item.position_month !== state.month ? '<small class="position-carried">última informada</small>' : ''}</td><td class="amount">${money(item.value)}</td><td><button class="ghost-button compact-button" data-action="open-investment" data-id="${item.id}">Atualizar posição</button>${item.type === 'fixed' ? `<button class="ghost-button compact-button" data-action="open-yield-rule" data-kind="investment" data-id="${item.id}">Rendimento</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6"><div class="empty-state">Nenhum investimento cadastrado até este mês.</div></td></tr>'}
         </tbody></table></div>
       </div>
       <div class="panel" style="margin-top:18px">
@@ -843,7 +850,7 @@ function renderGoal() {
         <div class="goal-view-switch" role="group" aria-label="Visualização da projeção"><button class="filter-button ${state.goalProjectionView === 'chart' ? 'active' : ''}" data-action="goal-view" data-view="chart" aria-pressed="${state.goalProjectionView === 'chart'}">Gráfico</button><button class="filter-button ${state.goalProjectionView === 'table' ? 'active' : ''}" data-action="goal-view" data-view="table" aria-pressed="${state.goalProjectionView === 'table'}">Mês a mês</button></div>
         <div class="heading-actions"><button class="ghost-button compact-button" data-action="open-goal-history">Histórico das caixinhas</button><button class="secondary-button compact-button" data-action="open-goal-settings">Ajustar projeção</button></div>
       </div>
-      <div class="goal-assumptions">${money(goal.monthly_contribution)} por mês · ${(goal.monthly_rate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 3 })}% a.m. · aportes extras conforme o planejamento abaixo</div>
+      <div class="goal-assumptions">${money(goal.monthly_contribution)} por mês · ${(goal.monthly_rate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 3 })}% a.m.${goal.effective_rate_mode === 'portfolio' ? ' equivalente hoje · carteira automática, estimativa bruta' : ' · taxa manual'} · aportes extras conforme o planejamento abaixo</div>${goal.effective_rate_mode === 'portfolio' ? `<p class="form-note">Faixas e vencimentos são recalculados mês a mês. Novos aportes: ${goal.yields.config.new_money_percent}% do CDI. ${goal.yields.unconfigured.length ? 'Ativos sem taxa configurada rendem zero na simulação.' : ''}</p>` : ''}
       <div class="goal-inspector"><label>Consultar mês da projeção<input data-goal-month aria-label="Mês da projeção" type="month" min="${points[0].month}" max="${points.at(-1).month}" value="${selected.month}" /></label><output class="${state.goalProjectionView === 'chart' ? 'sr-only' : ''}" data-goal-value aria-live="polite">${escapeHtml(monthLabel(selected.month))} · ${money(selected.balance)}</output></div>
       <div class="goal-projection-body">${state.goalProjectionView === 'chart' ? buildGoalChart(goal) : table}</div>
       <p class="projection-note">${state.goalProjectionView === 'chart' ? 'Cada ponto mostra o saldo previsto, o mês e o ano. Passe o mouse, toque ou use as setas no gráfico para destacar um mês. Role para os lados para ver todo o período. ' : ''}Consultar o futuro não altera o mês de referência. Valores simulados, sem garantia de rendimento.</p>
@@ -1131,6 +1138,19 @@ function openDrawer(type, context = {}) {
       ${formActions('Salvar pagamento')}
       <div class="invoice-closure-options full"><button type="button" class="secondary-button" data-action="invoice-closure" data-key="${escapeHtml(row.key)}" data-month="${context.month}">${cell.invoiceClosed ? 'Reabrir fatura' : 'Fechar fatura'}</button><p>${cell.invoiceClosed ? 'Permite novamente incluir e ajustar cobranças neste mês.' : 'Bloqueia novas cobranças e alterações neste cartão e mês. Você ainda pode pagar.'}</p></div>
     </form>`;
+  } else if (type === 'yieldRule') {
+    const row = state.data.goal.yields.rows.find(item => item.kind === context.kind && item.id === Number(context.id));
+    title = `Rendimento de ${row.name}`;
+    content = yieldRuleForm(row, state.month, escapeHtml);
+  } else if (type === 'yieldConfig') {
+    const config = state.data.goal.yields.config;
+    title = 'CDI e premissas da carteira';
+    content = `<form class="form-grid" data-form="yield-config">
+      <div class="form-field full"><label>Válido a partir de<input type="month" name="month" value="${state.month}" required /></label></div>
+      <div class="form-field"><label>CDI anual (%)<input name="annualRatePercent" type="number" min="0" max="100" step="0.001" value="${config.annual_rate == null ? '' : config.annual_rate * 100}" required /></label></div>
+      <div class="form-field"><label>Data da taxa<input name="rateDate" type="date" value="${config.rate_date || `${state.month}-01`}" required /></label></div>
+      <div class="form-field full"><label>Novos aportes (% do CDI)<input name="newMoneyPercent" type="number" min="0" max="1000" step="0.01" value="${config.new_money_percent}" required /></label></div>
+      <p class="form-note full">Use a taxa DI-B3 anual como referência. Ela será mantida constante na simulação até você atualizá-la. Novos aportes são simulados separadamente, sem aumentar os limites promocionais das caixinhas. Em Ajustar projeção, selecione Usar carteira para aplicar estas regras à meta.</p>${formActions('Salvar premissas')}</form>`;
   } else if (type === 'investment') {
     const item = state.data.investments.find(item => item.id === Number(context.id));
     title = item ? `Atualizar ${item.name}` : 'Novo investimento';
@@ -1338,7 +1358,9 @@ function openDrawer(type, context = {}) {
       <div class="form-field full"><label>Nome da meta</label><input name="name" value="${escapeHtml(editableGoalName(goal.name))}" required /></div>
       <div class="form-field full"><label>Valor alvo</label><input name="targetAmount" type="number" min="1" step="0.01" value="${goal.target_amount}" required /></div>
       <div class="form-field"><label>Aporte mensal</label><input name="monthlyContribution" type="number" min="0" step="0.01" value="${goal.monthly_contribution}" required /></div>
-      <div class="form-field"><label>Rendimento ao mês (%)</label><input name="monthlyRatePercent" type="number" min="0" step="0.001" value="${goal.monthly_rate * 100}" required /></div>
+      <div class="form-field full"><label>Rendimento da projeção<select name="rateMode" data-rate-mode><option value="portfolio" ${goal.rate_mode === 'portfolio' ? 'selected' : ''} ${goal.yields.config.annual_rate == null ? 'disabled' : ''}>Usar carteira — ${(goal.yields.monthlyRate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 3 }) + '%'} a.m. equivalente hoje</option><option value="manual" ${goal.rate_mode !== 'portfolio' ? 'selected' : ''}>Definir taxa manual</option></select></label></div>
+      <div class="form-field full"><label>Taxa manual ao mês (%)<input name="monthlyRatePercent" type="number" min="0" step="any" value="${goal.manual_monthly_rate * 100}" ${goal.rate_mode === 'portfolio' ? 'disabled' : ''} required /></label></div>
+      <p class="form-note full">${goal.yields.config.annual_rate == null ? 'Configure o CDI em Investimentos para habilitar a carteira. ' : ''}Usar carteira recalcula cada posição, seus limites e vencimentos mês a mês. É uma estimativa bruta; novos aportes usam ${goal.yields.config.new_money_percent}% do CDI. Ativos sem regra têm rendimento zero. A taxa manual é preservada ao alternar.</p>
       ${formActions("Atualizar projeção")}
     </form>`;
   } else if (type === "goalEvent") {
@@ -1413,7 +1435,9 @@ async function submitDrawer(form) {
   submit.disabled = true;
   submit.textContent = "Salvando…";
   try {
-    if (type === 'ledger-payment') {
+    if (type === 'yield-rule' || type === 'yield-config') {
+      await request(`/api/${type}`, { method: 'PUT', body: JSON.stringify(values) });
+    } else if (type === 'ledger-payment') {
       await request('/api/payment-ledger', { method: 'PUT', body: JSON.stringify(values) });
     } else if (type === 'investment') {
       await request(form.dataset.id ? `/api/investments/${form.dataset.id}` : '/api/investments', { method: form.dataset.id ? 'PUT' : 'POST', body: JSON.stringify(values) });
@@ -1487,7 +1511,7 @@ async function submitDrawer(form) {
         body: JSON.stringify({ ...values, addToMovements: values.addToMovements === "on" }),
       });
     } else if (type === "goal-settings") {
-      await request(`/api/goal?month=${state.month}`, { method: "PUT", body: JSON.stringify({ ...values, monthlyRate: Number(values.monthlyRatePercent) / 100 }) });
+      await request(`/api/goal?month=${state.month}`, { method: "PUT", body: JSON.stringify({ ...values, ...(values.rateMode === 'manual' ? { monthlyRate: Number(values.monthlyRatePercent) / 100 } : {}) }) });
     } else if (type === "goal-event") {
       await request(form.dataset.id
         ? `/api/goal/events/${form.dataset.id}?month=${state.month}`
@@ -1679,6 +1703,8 @@ document.addEventListener("click", async (event) => {
         await loadData({ quiet: true });
       }
     }
+    else if (action === 'open-yield-rule') openDrawer('yieldRule', { kind: target.dataset.kind, id: target.dataset.id });
+    else if (action === 'open-yield-config') openDrawer('yieldConfig');
     else if (action === "open-goal-settings") openDrawer("goalSettings");
     else if (action === "open-goal-event") openDrawer("goalEvent");
     else if (action === "edit-goal-event") openDrawer("goalEvent", { id: target.dataset.id });
@@ -1865,3 +1891,10 @@ window.addEventListener("keydown", (event) => {
 
 syncPrivacyToggle();
 loadData();
+
+// Switching modes preserves the manually configured rate.
+drawerContent.addEventListener('change', event => {
+  if (event.target.matches('[data-rate-mode]')) {
+    event.target.form.elements.monthlyRatePercent.disabled = event.target.value === 'portfolio';
+  }
+});
