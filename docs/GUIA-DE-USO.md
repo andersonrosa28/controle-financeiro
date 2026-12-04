@@ -111,3 +111,9 @@ Não use fechar mês para dizer apenas que uma fatura foi paga. Para isso, use C
 ## 10. Salvar e sair
 
 Os formulários salvam no banco local após confirmação. Use **Criar backup agora** em Configurações regularmente e guarde uma cópia em local privado. Consulte o [guia de restauração](INSTALACAO-E-BACKUP.md) antes de mover o banco. Para terminar, clique em **Encerrar agora**.
+
+### Excluir um item a receber
+
+Em **Pessoas → Editar item → Excluir item**, confira o nome, a pessoa e os recebimentos apresentados na confirmação. A exclusão remove todas as parcelas e desfaz os recebimentos desse item, incluindo suas entradas vinculadas em Lançamentos e Caixinhas. Isso pode reduzir o saldo de uma caixinha. O gasto vinculado e os demais itens são mantidos.
+
+Um backup é criado antes da exclusão; se a operação falhar, nenhuma parte da remoção é aplicada. Quando alguma parcela ou movimento vinculado estiver em mês fechado, reabra o mês para permitir a correção. Para corrigir apenas um recebimento, use a opção de ajustar o recebimento em vez de excluir o item inteiro.

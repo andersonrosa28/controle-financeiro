@@ -1311,6 +1311,7 @@ function openDrawer(type, context = {}) {
       <div class="form-note full"><strong>Por padrão, somente Pessoas será alterado.</strong> ${found.receivable.linked_expense_id ? `O lançamento “${escapeHtml(found.receivable.linked_expense)}” permanecerá exatamente como está, a menos que você marque a opção acima.` : "Este item não possui um lançamento vinculado."}</div>
       ${protectedCount ? `<div class="form-note full warning-note">${protectedCount} ${protectedCount === 1 ? "parcela já possui" : "parcelas já possuem"} recebimento e será preservada. A nova programação precisa continuar incluindo ${protectedCount === 1 ? "esse mês" : "esses meses"}.</div>` : ""}
       ${formActions("Salvar parcelamento")}
+      <div class="form-note full"><strong>Excluir este item</strong><p>Remove todas as parcelas e desfaz os recebimentos deste item, inclusive suas entradas vinculadas em Lançamentos ou Caixinhas. O gasto vinculado será mantido. Um backup é criado antes da exclusão.</p><button type="button" class="danger-button compact-button" data-action="delete-receivable" data-id="${found.receivable.id}">Excluir item</button></div>
     </form>`;
   } else if (type === "payment") {
     const found = findInstallment(context.installmentId);
@@ -1693,6 +1694,20 @@ document.addEventListener("click", async (event) => {
       } else {
         openDrawer("paymentHistory", { installmentId: found.installment.id });
       }
+    }
+    else if (action === "delete-receivable") {
+      const found = findReceivable(target.dataset.id);
+      const payments = found.receivable.installments.flatMap(item => item.payments || []);
+      const received = payments.reduce((sum, item) => sum + Number(item.amount), 0);
+      const message = `Excluir “${found.receivable.description}” de ${found.person.name}?\n\nTodas as ${found.receivable.installments.length} parcelas serão removidas.${payments.length ? `\nSerão desfeitos ${payments.length} recebimentos, totalizando ${money(received)}, e removidas as entradas vinculadas em Lançamentos e Caixinhas, quando existirem. Isso pode reduzir o saldo das caixinhas.` : '\nEste item não tem recebimentos registrados.'}\n\nO gasto vinculado em Lançamentos será mantido. Será criado um backup antes da exclusão.`;
+      if (!window.confirm(message)) return;
+      target.disabled = true;
+      try {
+        await request(`/api/receivables/${found.receivable.id}`, { method: 'DELETE' });
+        closeDrawer();
+        await loadData({ quiet: true });
+        toast('Item excluído. Backup criado antes da exclusão.');
+      } finally { target.disabled = false; }
     }
     else if (action === "edit-receivable-payment") openDrawer("paymentEdit", { paymentId: target.dataset.id });
     else if (action === "undo-receivable-payment") {

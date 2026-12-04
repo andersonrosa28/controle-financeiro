@@ -23,6 +23,7 @@ import {
   createSavingsAccount,
   createSavingsMovement,
   deleteReceivablePayment,
+  deleteReceivable,
   deleteGoalEvent,
   deleteIncome,
   getBootstrap,
@@ -175,6 +176,7 @@ async function handleApi(request, response, url) {
   if (method === "POST" && pathname === "/api/receivables") return json(response, 201, createReceivable(body));
   match = pathname.match(/^\/api\/receivables\/(\d+)$/);
   if (match && method === "PATCH") return json(response, 200, updateReceivable(Number(match[1]), body));
+  if (match && method === "DELETE") return json(response, 200, deleteReceivable(Number(match[1])));
   match = pathname.match(/^\/api\/receivable-installments\/(\d+)\/pay$/);
   if (match && method === "POST") return json(response, 200, payReceivableInstallment(Number(match[1]), body));
   match = pathname.match(/^\/api\/receivable-payments\/(\d+)$/);

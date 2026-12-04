@@ -998,6 +998,40 @@ export function createReceivable(input) {
   }
 }
 
+export function deleteReceivable(receivableId) {
+  const id = Number(receivableId);
+  const item = db.prepare('SELECT * FROM receivables WHERE id = ?').get(id);
+  if (!item) throw new Error('Item a receber não encontrado.');
+  const installments = db.prepare('SELECT * FROM receivable_installments WHERE receivable_id = ?').all(id);
+  const payments = db.prepare(`SELECT p.* FROM receivable_payments p
+    JOIN receivable_installments i ON i.id = p.installment_id WHERE i.receivable_id = ?`).all(id);
+  for (const installment of installments) assertMonthOpen(installment.due_month, 'excluir este item a receber');
+  for (const payment of payments) {
+    assertMonthOpen(monthFromDate(payment.date), 'desfazer os recebimentos deste item');
+    const movements = db.prepare('SELECT date FROM savings_movements WHERE receivable_payment_id = ? OR income_id = ?').all(payment.id, payment.income_id);
+    for (const movement of movements) assertMonthOpen(monthFromDate(movement.date), 'remover o movimento vinculado');
+    const income = payment.income_id ? db.prepare('SELECT date FROM incomes WHERE id = ?').get(payment.income_id) : null;
+    if (income) assertMonthOpen(monthFromDate(income.date), 'remover a entrada vinculada');
+  }
+  // A backup precedes the transaction; any failure rolls back the entire removal.
+  const backup = createDatabaseBackup();
+  db.exec('BEGIN');
+  try {
+    for (const payment of payments) {
+      db.prepare('DELETE FROM savings_movements WHERE receivable_payment_id = ? OR income_id = ?').run(payment.id, payment.income_id);
+      db.prepare('DELETE FROM receivable_payments WHERE id = ?').run(payment.id);
+      if (payment.income_id) db.prepare('DELETE FROM incomes WHERE id = ?').run(payment.income_id);
+    }
+    db.prepare('DELETE FROM receivable_installments WHERE receivable_id = ?').run(id);
+    db.prepare('DELETE FROM receivables WHERE id = ?').run(id);
+    db.exec('COMMIT');
+    return { id, deleted: true, backup: backup.filename };
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
 export function updateReceivable(receivableId, input) {
   const receivable = db.prepare(`
     SELECT r.*, p.name AS person_name

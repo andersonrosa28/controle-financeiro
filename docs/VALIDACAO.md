@@ -29,6 +29,10 @@ Em 1 de dezembro de 2026, os 15 testes da distribuição passaram com Node 26.13
 
 Em 4 de dezembro de 2026, os 20 testes da distribuição passaram no macOS com Node 26.13.1. Casos novos verificam limites, excedentes, CDB sem limite, vencimento e reinvestimento, taxa equivalente ponderada, patrimônio sem regra, novos aportes, preservação de saldos reais e de regras históricas, validação de entradas e alternância manual/automática. No Chrome, foram exercitados os formulários de CDI, caixinha e CDB, a projeção analítica e a edição manual, usando carteira fictícia.
 
+## Exclusão de itens a receber
+
+Em 4 de dezembro de 2026, os 24 testes da distribuição passaram no macOS com Node 26.13.1. Os quatro casos novos conferem exclusão de parcelas, backup, reversão de recebimentos parciais e seus vínculos, preservação de pessoa/gasto/outros itens, bloqueio de mês fechado e rollback integral em caso de falha. A validação no Chrome conferiu a confirmação, o cancelamento e a exclusão com atualização dos totais, usando apenas uma base fictícia.
+
 ## O que ainda não foi validado
 
 - Execução nativa no **Windows** e no **Linux**. Há iniciador Windows e rotina de GitHub Actions para esses sistemas, mas a inclusão do workflow não prova que os testes já passaram neles.
