@@ -1,4 +1,4 @@
-import { yieldRuleText, yieldSummary, yieldRuleForm } from './yield-view.js';
+import { yieldRuleText, yieldSummary, yieldRuleForm, yieldDetails } from './yield-view.js';
 import { goalLabel, editableGoalName } from './goal-label.js';
 import { openStatementImport } from './statement-import.js';
 import { projectionRows, filterGoalHistory, goalChartLayout } from './goal-model.js';
@@ -668,47 +668,39 @@ function renderSavings() {
   const investments = state.data.investments || [];
   const accountTotal = accounts.reduce((sum, account) => sum + Number(account.balance), 0);
   const investmentTotal = investments.reduce((sum, item) => sum + item.value, 0);
-  const total = accountTotal + investmentTotal;
   const investmentTypes = { fixed: 'Renda fixa', stock: 'Ação', fii: 'FII' };
-  const movements = state.data.savingsMovements;
   const report = state.data.goal.yields;
+  const movements = state.data.savingsMovements;
   const yieldRow = (kind, id) => report.rows.find(row => row.kind === kind && row.id === id);
-  const cards = accounts.map((account) => `
-    <article class="account-card">
-      <div class="account-card-head"><div><h3>${escapeHtml(account.name)}</h3><p>${escapeHtml(account.institution || "Reserva")}</p></div><span class="account-dot" style="--account-color:${escapeHtml(account.color)}"></span></div>
+  const estimate = row => row?.rule && report.config.annual_rate != null ? money(row.income) : '—';
+  const cards = accounts.map(account => {
+    const row = yieldRow('account', account.id);
+    const rule = row?.rule;
+    const rate = rule ? `${rule.cap_amount != null && rule.cdi_percent > rule.overflow_percent ? 'Até ' : ''}${row.expired ? rule.after_percent : rule.cdi_percent}% do CDI` : 'Taxa não definida';
+    return `<article class="account-card">
+      <div class="account-card-head"><h3>${escapeHtml(account.name)}</h3><span class="account-dot" style="--account-color:${escapeHtml(account.color)}"></span></div>
       <strong class="account-balance">${money(account.balance)}</strong>
-      <p class="yield-rule">${escapeHtml(yieldRuleText(yieldRow('account', account.id), money))}</p>
-      <p class="yield-income">${yieldRow('account', account.id)?.rule && report.config.annual_rate != null ? `≈ ${money(yieldRow('account', account.id).income)} / mês bruto` : 'Configure a taxa para estimar o rendimento'}</p>
-      <div class="account-actions">
-        <button class="ghost-button compact-button" data-action="open-yield-rule" data-kind="account" data-id="${account.id}">Rendimento</button>
-        <button class="secondary-button compact-button" data-action="open-movement" data-account-id="${account.id}">Registrar entrada ou saída</button>
-        <button class="ghost-button compact-button" data-action="open-adjust" data-account-id="${account.id}">Corrigir saldo</button>
-      </div>
-    </article>`).join("");
-  return `
-    <section class="page">
-      <div class="savings-hero">
-        <div><span class="eyebrow">Patrimônio até ${escapeHtml(monthLabel(state.month, "short"))}</span><strong>${money(total)}</strong><small>Caixinhas: ${money(accountTotal)} · Renda fixa, ações e FIIs: ${money(investmentTotal)}</small></div>
-        <div class="heading-actions"><button class="secondary-button" data-action="open-account">+ Caixinha</button><button class="primary-button" data-action="open-investment">+ Investimento</button></div>
-      </div>
+      <div class="account-yield-line"><span>${escapeHtml(rate)}</span><span>${estimate(row)}<small> / mês bruto</small></span></div>
+      <div class="account-actions"><button class="secondary-button compact-button" data-action="open-movement" data-account-id="${account.id}">Movimentar</button><button class="ghost-button compact-button" data-action="manage-account" data-id="${account.id}" aria-label="Gerenciar ${escapeHtml(account.name)}">Gerenciar</button></div>
+    </article>`;
+  }).join('');
+  return `<section class="page savings-page">
+    <div class="portfolio-overview">
+      <div class="portfolio-total"><span class="eyebrow">Patrimônio · ${escapeHtml(monthLabel(state.month, 'short'))}</span><strong>${money(accountTotal + investmentTotal)}</strong><small>Caixinhas ${money(accountTotal)} · Ativos ${money(investmentTotal)}</small></div>
       ${yieldSummary(report, money, escapeHtml)}
-      <h2 class="portfolio-section-title">Caixinhas</h2>
-      <div class="account-grid">${cards}</div>
-      <div class="panel portfolio-panel">
-        <div class="panel-header"><div><span class="eyebrow">Carteira</span><h2>Renda fixa, ações e FIIs</h2><p>Última posição informada até o mês selecionado. Atualização manual, sem cotações automáticas. Estes saldos não entram no “Pode gastar”.</p></div><div class="panel-value"><strong>${money(investmentTotal)}</strong></div></div>
-        <div class="table-wrap"><table class="data-table"><thead><tr><th>Ativo</th><th>Tipo</th><th>Quantidade</th><th>Posição</th><th>Valor</th><th>Ações</th></tr></thead><tbody>
-        ${investments.map(item => `<tr><td class="table-primary"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.institution)}</small>${item.type === 'fixed' ? `<small>${escapeHtml(yieldRuleText(yieldRow('investment', item.id), money))}</small>${yieldRow('investment', item.id)?.rule && report.config.annual_rate != null ? `<small class="yield-income">≈ ${money(yieldRow('investment', item.id).income)} / mês bruto</small>` : ''}` : ''}</td><td>${investmentTypes[item.type]}</td><td>${state.valuesHidden ? '••••' : item.quantity ?? '—'}</td><td>${escapeHtml(monthLabel(item.position_month, 'short'))}${item.position_month !== state.month ? '<small class="position-carried">última informada</small>' : ''}</td><td class="amount">${money(item.value)}</td><td><button class="ghost-button compact-button" data-action="open-investment" data-id="${item.id}">Atualizar posição</button>${item.type === 'fixed' ? `<button class="ghost-button compact-button" data-action="open-yield-rule" data-kind="investment" data-id="${item.id}">Rendimento</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6"><div class="empty-state">Nenhum investimento cadastrado até este mês.</div></td></tr>'}
-        </tbody></table></div>
-      </div>
-      <div class="panel" style="margin-top:18px">
-        <div class="panel-header"><div><span class="eyebrow">Histórico até ${escapeHtml(monthLabel(state.month, "short"))}</span><h2>Movimentações consideradas no saldo</h2><p>Movimentações de meses posteriores ficam ocultas até você avançar o seletor.</p></div></div>
-        <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>Data</th><th>Descrição</th><th>Caixinha</th><th>Tipo</th><th>Valor</th></tr></thead>
-          <tbody>${movements.length ? movements.slice(0, 30).map((item) => `<tr><td>${escapeHtml(new Intl.DateTimeFormat("pt-BR").format(new Date(`${item.date}T12:00:00`)))}</td><td class="table-primary"><strong>${escapeHtml(item.description)}</strong></td><td>${escapeHtml(item.account_name)}</td><td><span class="badge ${item.amount >= 0 ? "paid" : "pending"}">${escapeHtml(movementLabels[item.kind] || (item.kind === "adjustment" ? "Ajuste" : item.kind))}</span></td><td class="amount ${item.amount >= 0 ? "tone-positive" : "tone-negative"}">${money(item.amount, { sign: true })}</td></tr>`).join("") : `<tr><td colspan="5"><div class="empty-state"><strong>Nenhuma movimentação.</strong><span>O saldo inicial continua preservado.</span></div></td></tr>`}</tbody>
-        </table></div>
-      </div>
-      <div class="callout" style="margin-top:18px">“Registrar entrada ou saída” altera a caixinha e guarda o motivo no histórico. “Corrigir saldo” serve somente quando o número do sistema estiver diferente do saldo real do banco.</div>
-    </section>`;
+    </div>
+    <div class="portfolio-section-heading"><h2>Caixinhas</h2><button class="secondary-button compact-button" data-action="open-account">+ Caixinha</button></div>
+    <div class="account-grid">${cards || '<div class="empty-state">Nenhuma caixinha cadastrada.</div>'}</div>
+    <div class="portfolio-section-heading"><h2>Renda fixa, ações e FIIs</h2><button class="secondary-button compact-button" data-action="open-investment">+ Investimento</button></div>
+    <div class="table-wrap portfolio-holdings"><table class="data-table"><thead><tr><th>Ativo</th><th>Tipo</th><th>Saldo</th><th>Est. / mês bruto</th><th></th></tr></thead><tbody>
+      ${investments.map(item => `<tr><td class="table-primary"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.institution)}</small></td><td>${investmentTypes[item.type]}</td><td class="amount">${money(item.value)}</td><td class="amount">${estimate(yieldRow('investment', item.id))}</td><td><button class="ghost-button compact-button" data-action="manage-investment" data-id="${item.id}" aria-label="Gerenciar ${escapeHtml(item.name)}">Gerenciar</button></td></tr>`).join('') || '<tr><td colspan="5"><div class="empty-state">Nenhum investimento cadastrado.</div></td></tr>'}
+    </tbody></table></div>
+    <details class="portfolio-history"><summary>Histórico de movimentações <span>Até ${escapeHtml(monthLabel(state.month, 'short'))}</span></summary>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Data</th><th>Descrição</th><th>Caixinha</th><th>Tipo</th><th>Valor</th></tr></thead><tbody>
+      ${movements.length ? movements.slice(0, 30).map(item => `<tr><td>${escapeHtml(dateLabel(item.date))}</td><td class="table-primary">${escapeHtml(item.description)}</td><td>${escapeHtml(item.account_name)}</td><td>${escapeHtml(movementLabels[item.kind] || (item.kind === 'adjustment' ? 'Ajuste' : item.kind))}</td><td class="amount ${item.amount >= 0 ? 'tone-positive' : 'tone-negative'}">${money(item.amount, { sign: true })}</td></tr>`).join('') : '<tr><td colspan="5"><div class="empty-state">Nenhuma movimentação.</div></td></tr>'}
+      </tbody></table></div>
+    </details>
+  </section>`;
 }
 
 function buildGoalChart(goal) {
@@ -1138,6 +1130,18 @@ function openDrawer(type, context = {}) {
       ${formActions('Salvar pagamento')}
       <div class="invoice-closure-options full"><button type="button" class="secondary-button" data-action="invoice-closure" data-key="${escapeHtml(row.key)}" data-month="${context.month}">${cell.invoiceClosed ? 'Reabrir fatura' : 'Fechar fatura'}</button><p>${cell.invoiceClosed ? 'Permite novamente incluir e ajustar cobranças neste mês.' : 'Bloqueia novas cobranças e alterações neste cartão e mês. Você ainda pode pagar.'}</p></div>
     </form>`;
+  } else if (type === 'yieldDetails') {
+    title = 'Rendimento da carteira';
+    content = yieldDetails(state.data.goal.yields, money, escapeHtml);
+  } else if (type === 'manageAccount' || type === 'manageInvestment') {
+    const isAccount = type === 'manageAccount';
+    const item = (isAccount ? state.data.accounts : state.data.investments).find(item => item.id === Number(context.id));
+    const row = state.data.goal.yields.rows.find(row => row.kind === (isAccount ? 'account' : 'investment') && row.id === item.id);
+    title = item.name;
+    content = `<div class="portfolio-inspector"><p>${escapeHtml(item.institution)}</p><strong>${money(isAccount ? item.balance : item.value)}</strong>
+      ${!isAccount ? `<dl><dt>Posição informada</dt><dd>${escapeHtml(monthLabel(item.position_month))}</dd><dt>Quantidade</dt><dd>${state.valuesHidden ? '••••' : item.quantity ?? '—'}</dd></dl>` : ''}
+      ${isAccount || item.type === 'fixed' ? `<h3>Rendimento</h3><p>${escapeHtml(yieldRuleText(row, money))}</p>${row?.rule && state.data.goal.yields.config.annual_rate != null ? `<p>Estimativa: ${money(row.income)} por mês, bruto.</p>` : ''}<button class="secondary-button" data-action="open-yield-rule" data-kind="${isAccount ? 'account' : 'investment'}" data-id="${item.id}">Editar rendimento</button>` : ''}
+      <div class="inspector-actions">${isAccount ? `<button class="primary-button" data-action="open-movement" data-account-id="${item.id}">Registrar entrada ou saída</button><button class="ghost-button" data-action="open-adjust" data-account-id="${item.id}">Corrigir saldo</button><p>Use “Corrigir saldo” para reconciliar o valor com o banco. Entradas e saídas ficam no histórico.</p>` : `<button class="primary-button" data-action="open-investment" data-id="${item.id}">Atualizar posição</button><p>Posição manual, sem cotações automáticas. Estes valores não entram no “Pode gastar”.</p>${item.note ? `<p>${escapeHtml(item.note)}</p>` : ''}`}</div></div>`;
   } else if (type === 'yieldRule') {
     const row = state.data.goal.yields.rows.find(item => item.kind === context.kind && item.id === Number(context.id));
     title = `Rendimento de ${row.name}`;
@@ -1379,7 +1383,7 @@ function openDrawer(type, context = {}) {
   }
 
   drawerTitle.textContent = title;
-  drawer.querySelector('.drawer-head .eyebrow').textContent = type === 'ledgerPayment' ? 'Controle de pagamentos' : 'Lançamento';
+  drawer.querySelector('.drawer-head .eyebrow').textContent = type === 'ledgerPayment' ? 'Controle de pagamentos' : ['yieldDetails', 'manageAccount', 'manageInvestment', 'yieldRule', 'yieldConfig', 'investment'].includes(type) ? 'Investimentos' : 'Lançamento';
   drawerContent.innerHTML = content;
   if (type === 'ledgerPayment') syncLedgerPaymentForm(drawerContent.querySelector('[data-form="ledger-payment"]'));
   if (type === "expense") syncReimbursementFields(drawerContent.querySelector('[data-form="expense"]'));
@@ -1718,6 +1722,9 @@ document.addEventListener("click", async (event) => {
         await loadData({ quiet: true });
       }
     }
+    else if (action === 'open-yield-details') openDrawer('yieldDetails');
+    else if (action === 'manage-account') openDrawer('manageAccount', { id: target.dataset.id });
+    else if (action === 'manage-investment') openDrawer('manageInvestment', { id: target.dataset.id });
     else if (action === 'open-yield-rule') openDrawer('yieldRule', { kind: target.dataset.kind, id: target.dataset.id });
     else if (action === 'open-yield-config') openDrawer('yieldConfig');
     else if (action === "open-goal-settings") openDrawer("goalSettings");

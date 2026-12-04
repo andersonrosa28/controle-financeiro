@@ -45,3 +45,7 @@ Em 4 de dezembro de 2026, os 24 testes da distribuição passaram no macOS com N
 Em uma cópia limpa, rode `npm test` e `npm run check:public`. Se houver arquivos gerados pelo uso, não publique essa pasta inteira: prepare um checkout limpo do código, preservando os dados de uso em local privado.
 
 Revise também a lista de arquivos e o histórico Git. A checagem automática bloqueia algumas classes de arquivos e padrões, mas não substitui revisão humana de dados pessoais em textos, exemplos e alterações futuras.
+
+## Tela de investimentos simplificada
+
+Em 4 de dezembro de 2026, a tela foi conferida no Chrome em 1440 px e 390 px: resumo, painéis de detalhes e gerenciamento, acesso aos formulários, histórico recolhido e ocultação de valores. Os saldos e estimativas permaneceram iguais. As verificações de interface não salvaram dados financeiros.

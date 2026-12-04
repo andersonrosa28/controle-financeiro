@@ -78,17 +78,17 @@ Fechar uma fatura bloqueia alterações que afetem aquele cartão/mês, mas perm
 
 ## 7. Investimentos e caixinhas
 
-Em **Investimentos**, cadastre uma caixinha com nome, instituição e saldo inicial. Registre depósitos, retiradas e ajustes pelos controles da conta. O saldo inicial é o ponto de partida; não registre o mesmo saldo outra vez como depósito.
+Em **Investimentos**, cadastre uma caixinha com nome, instituição e saldo inicial. Use **Movimentar** para entradas e saídas; em **Gerenciar**, consulte a taxa ou corrija o saldo. O **Histórico de movimentações** fica recolhido no fim da tela: clique para abrir. O saldo inicial é o ponto de partida; não registre o mesmo saldo outra vez como depósito.
 
-Para renda fixa, ação ou FII, use **+ Investimento**, informe tipo, instituição e valor da posição no mês. Atualize o valor quando consultar seu extrato. Não há conexão com a corretora nem cotação automática.
+Para renda fixa, ação ou FII, use **+ Investimento**, informe tipo, instituição e valor da posição no mês. Use **Gerenciar → Atualizar posição** quando consultar seu extrato. Não há conexão com a corretora nem cotação automática.
 
 Registre o mesmo dinheiro uma única vez: se uma caixinha já representa um investimento, cadastrar esse saldo novamente em outra posição duplicará o patrimônio.
 
 ## 8. Meta e projeção
 
-Em **Investimentos**, cada caixinha e ativo de renda fixa tem o botão **Rendimento**. Informe o percentual do CDI, o limite da taxa promocional (vazio significa sem limite), a taxa sobre o excedente e, quando houver, mês de vencimento e premissa de reinvestimento. As regras valem a partir do mês informado, preservando as anteriores.
+Em **Investimentos**, abra **Gerenciar → Editar rendimento** na caixinha ou ativo de renda fixa. Informe o percentual do CDI, o limite da taxa promocional (vazio significa sem limite), a taxa sobre o excedente e, quando houver, mês de vencimento e premissa de reinvestimento. As regras valem a partir do mês informado, preservando as anteriores.
 
-Em **CDI e premissas**, informe o CDI anual de referência, a data dessa taxa e o percentual para novos aportes simulados. O painel soma a estimativa de todos os ativos configurados e mostra o valor bruto mensal. O CDI é informado manualmente; a aplicação não busca cotações nem credenciais bancárias. Use uma referência atual, como o indicador DI-B3 da ANBIMA.
+No resumo de rendimento, abra **Detalhes → Editar CDI e premissas** e informe o CDI anual de referência, a data dessa taxa e o percentual para novos aportes simulados. O painel soma a estimativa de todos os ativos configurados e mostra o valor bruto mensal. O CDI é informado manualmente; a aplicação não busca cotações nem credenciais bancárias. Use uma referência atual, como o indicador DI-B3 da ANBIMA.
 
 O cálculo converte o CDI anual em taxa diária em base de 252 dias úteis e estima um mês de 21 dias úteis. A taxa promocional é aplicada apenas ao saldo dentro do limite; o excedente usa a própria taxa. Não desconta impostos ou tarifas e não cria movimentos nas caixinhas. Ativos sem regra, incluindo ações e FIIs, compõem o patrimônio mas têm rendimento zero nesta simulação.
 

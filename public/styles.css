@@ -732,13 +732,40 @@ select:not([multiple]):not([size]) {
 .main-nav [data-goal-menu-label] { font: inherit; }
 
 
-.yield-summary { border: 1px solid var(--border, #29343b); background: var(--panel, #11191d); border-radius: 14px; padding: 20px 24px; margin: 18px 0 26px; }
-.yield-summary-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-.yield-summary h2 { font-size:24px; margin:6px 0; }
-.yield-summary p, .yield-rule { font-size:13px; line-height:1.6; color:var(--muted, #98a7af); }
-.yield-summary details { font-size:13px; margin-top:12px; }
-.yield-summary summary { cursor:pointer; color:var(--accent, #c6ee67); }
-.yield-summary a { color:inherit; text-decoration:underline; }
-.yield-income { font-size:13px; color:var(--accent, #c6ee67); margin:6px 0 12px; }
-.yield-rule { margin:10px 0 0; }
-.yield-warning { border-top:1px solid var(--border, #29343b); padding-top:10px; }
+/* Investment overview: amounts first, explanations in the inspector. */
+.portfolio-overview { display:grid; grid-template-columns:1fr 1fr; gap:32px; padding:0 0 25px; border-bottom:1px solid var(--line); }
+.portfolio-total strong, .yield-summary-value { display:block; margin:10px 0 7px; font-size:32px; line-height:1.15; letter-spacing:-.045em; }
+.portfolio-total small, .yield-summary > small { display:block; color:var(--muted); font-size:12px; line-height:1.5; }
+.yield-summary { border-left:1px solid var(--line); padding:0 0 0 32px; min-width:0; }
+.yield-summary-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:24px; }
+.yield-summary-value { color:var(--accent); font-size:28px; margin-top:5px; }
+.portfolio-section-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:25px 0 14px; }
+.portfolio-section-heading h2 { margin:0; font-size:18px; letter-spacing:-.025em; }
+.savings-page .account-balance { font-size:25px; margin-top:18px; }
+.account-yield-line { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 12px; margin-top:9px; color:var(--muted); font-size:12px; line-height:1.5; }
+.account-yield-line small { font-size:11px; color:var(--quiet); }
+.savings-page .account-actions { margin-top:16px; }
+.portfolio-holdings .data-table th:last-child { width:105px; }
+.portfolio-holdings .data-table td:last-child { text-align:right; }
+.portfolio-holdings .data-table td { padding-top:13px; padding-bottom:13px; }
+.portfolio-history { border-top:1px solid var(--line); margin-top:24px; }
+.portfolio-history > summary { cursor:pointer; padding:19px 0; font-size:13px; font-weight:650; }
+.portfolio-history > summary span { margin-left:12px; color:var(--muted); font-size:11px; font-weight:400; }
+.portfolio-history > summary:hover { color:var(--accent); }
+.portfolio-inspector { font-size:13px; line-height:1.6; }
+.portfolio-inspector > strong { display:block; font-size:26px; line-height:1.3; letter-spacing:-.03em; }
+.portfolio-inspector p { color:var(--muted); margin:10px 0 18px; }
+.portfolio-inspector h3 { font-size:14px; margin:26px 0 8px; }
+.portfolio-inspector dl { display:grid; grid-template-columns:1fr 1fr; gap:12px; border-block:1px solid var(--line); padding:18px 0; margin:22px 0; }
+.portfolio-inspector dt { color:var(--muted); }
+.portfolio-inspector dd { margin:0; text-align:right; }
+.portfolio-inspector a { color:var(--accent); }
+.inspector-actions { border-top:1px solid var(--line); padding-top:22px; margin-top:24px; }
+.inspector-actions button { margin:0 6px 8px 0; }
+@media(max-width:800px) {
+  .portfolio-overview { grid-template-columns:1fr; gap:22px; }
+  .yield-summary { border-left:0; border-top:1px solid var(--line); padding:18px 0 0; }
+  .portfolio-total strong { font-size:30px; }
+  .portfolio-holdings .data-table { min-width:650px; }
+}
+@media(prefers-reduced-motion:reduce) { .savings-page { animation:none; } }

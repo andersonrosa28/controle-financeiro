@@ -10,11 +10,19 @@ export function yieldRuleText(row, money) {
 export function yieldSummary(report, money, escapeHtml) {
   const configured = report.config.annual_rate != null;
   return `<section class="yield-summary" aria-label="Estimativa de rendimento da carteira">
-    <div class="yield-summary-heading"><div><span class="eyebrow">Rendimento estimado</span><h2>${configured ? money(report.income) + ' por mês' : 'Configure o CDI de referência'}</h2><p>${configured ? `${pct(report.monthlyRate * 100)}% a.m. sobre o patrimônio total · estimativa bruta` : 'Cadastre as taxas de cada caixinha ou renda fixa para somar a estimativa automaticamente.'}</p></div><button class="secondary-button compact-button" data-action="open-yield-config">CDI e premissas</button></div>
-    ${configured ? `<p>CDI de referência: <strong>${pct(report.config.annual_rate * 100)}% a.a.</strong> · informado em ${escapeHtml(report.config.rate_date.split('-').reverse().join('/'))}. Novos aportes na simulação: ${pct(report.config.new_money_percent)}% do CDI.</p>` : ''}
-    <details><summary>Como calculamos</summary><p>O cálculo separa o saldo dentro do limite e o excedente. Converte o CDI anual em taxa diária (252 dias úteis), aplica o percentual de cada faixa e simula 21 dias úteis. Soma os rendimentos e divide pelo patrimônio total para obter a taxa mensal equivalente.</p><p>Estimativa bruta, sem IR, IOF ou taxas; não é rendimento realizado. Os saldos continuam sendo os que você informou. Na projeção, limites são respeitados conforme o dinheiro cresce; novos aportes usam a premissa acima. Como o vencimento é informado por mês, a taxa do CDB vale até esse mês inteiro; depois vale a taxa configurada para reinvestimento.</p><p>O CDI fica constante na simulação e pode ser atualizado aqui. Consulte a <a href="https://www.anbima.com.br/informacoes/indicadores/" target="_blank" rel="noopener noreferrer">referência DI-B3 da ANBIMA</a>.</p></details>
-    ${report.unconfigured.length ? `<p class="yield-warning">Sem rendimento presumido: ${escapeHtml(report.unconfigured.join(', '))} (${money(report.unconfiguredBalance)}). Esses valores compõem o patrimônio, mas rendem zero na projeção automática até terem uma regra; ações e FIIs não seguem CDI.</p>` : ''}
+    <div class="yield-summary-heading"><span class="eyebrow">Rendimento mensal estimado</span><button class="ghost-button compact-button" data-action="open-yield-details">Detalhes</button></div>
+    <strong class="yield-summary-value">${configured ? money(report.income) : '—'}</strong>
+    <small>${configured ? `${pct(report.monthlyRate * 100)}% a.m. · bruto` : 'CDI não informado'}${report.unconfigured.length ? ` · ${report.unconfigured.length} ativos sem estimativa` : ''}</small>
   </section>`;
+}
+export function yieldDetails(report, money, escapeHtml) {
+  return `<div class="portfolio-inspector">
+    <strong>${report.config.annual_rate == null ? 'CDI não informado' : money(report.income) + ' / mês'}</strong><p>Estimativa bruta, sem IR, IOF ou taxas.</p>
+    <dl><dt>CDI de referência</dt><dd>${report.config.annual_rate == null ? '—' : pct(report.config.annual_rate * 100) + '% a.a.'}</dd><dt>Data da taxa</dt><dd>${report.config.rate_date ? escapeHtml(report.config.rate_date.split('-').reverse().join('/')) : '—'}</dd><dt>Novos aportes</dt><dd>${pct(report.config.new_money_percent)}% do CDI</dd></dl>
+    <button class="secondary-button" data-action="open-yield-config">Editar CDI e premissas</button>
+    ${report.unconfigured.length ? `<h3>Sem estimativa de rendimento</h3><p>${escapeHtml(report.unconfigured.join(', '))} · ${money(report.unconfiguredBalance)}</p><p>Compõem o patrimônio, mas rendem zero na projeção automática. Ações e FIIs não seguem CDI.</p>` : ''}
+    <h3>Como calculamos</h3><p>Separamos o saldo dentro do limite e o excedente. Convertemos o CDI anual em taxa diária (252 dias úteis), aplicamos o percentual de cada faixa e simulamos 21 dias úteis. A taxa mensal equivalente é o rendimento total dividido pelo patrimônio.</p><p>O cálculo não altera os saldos reais. Na projeção, os limites continuam valendo conforme o saldo cresce. A taxa do CDB vale até o mês inteiro do vencimento; depois, usamos a premissa de reinvestimento cadastrada.</p><p>O CDI permanece constante na simulação até ser atualizado. <a href="https://www.anbima.com.br/informacoes/indicadores/" target="_blank" rel="noopener noreferrer">Consultar referência DI-B3 da ANBIMA</a>.</p>
+  </div>`;
 }
 export function yieldRuleForm(row, month, escapeHtml) {
   const r = row.rule || {};
