@@ -769,3 +769,23 @@ select:not([multiple]):not([size]) {
   .portfolio-holdings .data-table { min-width:650px; }
 }
 @media(prefers-reduced-motion:reduce) { .savings-page { animation:none; } }
+
+/* Monthly income is separated from balances and goal contributions. */
+.yield-evolution { padding:22px 0 18px; border-bottom:1px solid var(--line); }
+.yield-chart-heading h2 { margin:0; font-size:18px; letter-spacing:-.025em; }
+.yield-chart-heading p { margin:6px 0 0; font-size:12px; color:var(--muted); }
+.yield-chart-scroll { overflow-x:auto; margin-top:20px; padding-top:25px; }
+.yield-bars { display:grid; grid-template-columns:repeat(12,minmax(92px,1fr)); padding:0; margin:0; list-style:none; }
+.yield-month { min-width:0; text-align:center; border-radius:4px; }
+.yield-bar-area { height:140px; display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid var(--line); background:repeating-linear-gradient(to top,transparent 0,transparent 69px,var(--line) 70px); }
+.yield-bar { width:38%; height:var(--bar-height); background:var(--accent); opacity:.75; border-radius:4px 4px 0 0; position:relative; transition:opacity .15s ease; }
+.yield-bar-value { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); padding-bottom:8px; font-size:11px; font-weight:650; white-space:nowrap; color:var(--text); font-variant-numeric:tabular-nums; }
+.yield-month:hover .yield-bar,.yield-month:focus-visible .yield-bar { opacity:1; }
+.yield-month:focus-visible,.yield-chart-scroll:focus-visible { outline:1px solid var(--accent); outline-offset:-1px; }
+.yield-month-label,.yield-year-label { display:block; font-size:12px; }
+.yield-month-label { margin-top:10px; }
+.yield-year-label { color:var(--muted); font-size:10px; margin-top:3px; }
+.yield-chart-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 20px; margin-top:17px; color:var(--muted); font-size:11px; }
+.yield-chart-footer strong { margin-left:8px; color:var(--text); font-size:13px; font-variant-numeric:tabular-nums; }
+.yield-chart-empty { padding:24px 0 8px; color:var(--muted); font-size:13px; }
+@media(prefers-reduced-motion:reduce) { .yield-bar { transition:none; } }

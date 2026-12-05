@@ -49,3 +49,7 @@ Revise também a lista de arquivos e o histórico Git. A checagem automática bl
 ## Tela de investimentos simplificada
 
 Em 4 de dezembro de 2026, a tela foi conferida no Chrome em 1440 px e 390 px: resumo, painéis de detalhes e gerenciamento, acesso aos formulários, histórico recolhido e ocultação de valores. Os saldos e estimativas permaneceram iguais. As verificações de interface não salvaram dados financeiros.
+
+## Gráfico de rendimento mensal
+
+Em 5 de dezembro de 2026, foram verificados a soma dos rendimentos, reinvestimento por ativo, limite promocional, mudança de taxa após vencimento, ausência de aportes, CDI ausente e taxa zero. No Chrome, conferidos 12 meses com rótulos fixos, total inicial igual ao resumo, teclado, ocultação de valores e rolagem horizontal em 390 px. Nenhum saldo real foi alterado.

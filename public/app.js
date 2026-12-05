@@ -1,4 +1,4 @@
-import { yieldRuleText, yieldSummary, yieldRuleForm, yieldDetails } from './yield-view.js';
+import { yieldRuleText, yieldSummary, yieldRuleForm, yieldDetails, yieldChart } from './yield-view.js';
 import { goalLabel, editableGoalName } from './goal-label.js';
 import { openStatementImport } from './statement-import.js';
 import { projectionRows, filterGoalHistory, goalChartLayout } from './goal-model.js';
@@ -689,6 +689,7 @@ function renderSavings() {
       <div class="portfolio-total"><span class="eyebrow">Patrimônio · ${escapeHtml(monthLabel(state.month, 'short'))}</span><strong>${money(accountTotal + investmentTotal)}</strong><small>Caixinhas ${money(accountTotal)} · Ativos ${money(investmentTotal)}</small></div>
       ${yieldSummary(report, money, escapeHtml)}
     </div>
+    ${yieldChart(report, state.month, money, escapeHtml, state.valuesHidden)}
     <div class="portfolio-section-heading"><h2>Caixinhas</h2><button class="secondary-button compact-button" data-action="open-account">+ Caixinha</button></div>
     <div class="account-grid">${cards || '<div class="empty-state">Nenhuma caixinha cadastrada.</div>'}</div>
     <div class="portfolio-section-heading"><h2>Renda fixa, ações e FIIs</h2><button class="secondary-button compact-button" data-action="open-investment">+ Investimento</button></div>

@@ -82,6 +82,8 @@ Em **Investimentos**, cadastre uma caixinha com nome, instituição e saldo inic
 
 Para renda fixa, ação ou FII, use **+ Investimento**, informe tipo, instituição e valor da posição no mês. Use **Gerenciar → Atualizar posição** quando consultar seu extrato. Não há conexão com a corretora nem cotação automática.
 
+**Rendimento mês a mês** estima apenas os ganhos brutos dos próximos 12 meses, somando os ativos configurados. Parte dos saldos do mês selecionado, reinveste os juros e respeita os limites promocionais e a taxa após o vencimento. Não inclui novos aportes, eventos planejados nem a taxa manual da Meta. Mês, ano e valor ficam visíveis; no celular, role o gráfico para os lados. O primeiro ponto representa um mês completo estimado, não os ganhos realizados até hoje. CDI e regras ficam constantes na simulação, exceto a mudança prevista no vencimento. Os detalhes estão em **Detalhes** no resumo.
+
 Registre o mesmo dinheiro uma única vez: se uma caixinha já representa um investimento, cadastrar esse saldo novamente em outra posição duplicará o patrimônio.
 
 ## 8. Meta e projeção
